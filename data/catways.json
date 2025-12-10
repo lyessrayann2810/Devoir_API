@@ -1,0 +1,17 @@
+[
+  {
+    "catwayNumber": 1,
+    "type": "short",
+    "catwayState": "free"
+  },
+  {
+    "catwayNumber": 2,
+    "type": "long",
+    "catwayState": "occupied"
+  },
+  {
+    "catwayNumber": 3,
+    "type": "short",
+    "catwayState": "maintenance"
+  }
+]

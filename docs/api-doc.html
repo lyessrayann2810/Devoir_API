@@ -1,0 +1,52 @@
+<!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <title>Documentation de l'API - Port de Plaisance Russell</title>
+    </head>
+    <body>
+      <h1>Documentation de l'API REST - Port de Plaisance Russell</h1>
+
+      <h2>Vue d'ensemble</h2>
+      <p>Cette API permet de gérer les catways, les réservations et les utilisateurs de la capitainerie.</p>
+
+      <h2>Authentification</h2>
+      <p>Les routes de modification (POST, PUT, PATCH, DELETE) sont protégées par un token JWT.</p>
+      <pre>POST /login
+Body: { "email": "admin@port-russell.com", "password": "admin123" }
+Réponse: { "token": "..." }</pre>
+
+      <h2>Catways</h2>
+      <ul>
+        <li>GET /catways</li>
+        <li>GET /catways/:id</li>
+        <li>POST /catways</li>
+        <li>PUT /catways/:id</li>
+        <li>PATCH /catways/:id</li>
+        <li>DELETE /catways/:id</li>
+      </ul>
+
+      <h2>Réservations</h2>
+      <ul>
+        <li>GET /reservations</li>
+        <li>GET /reservations/:id</li>
+        <li>GET /catways/:id/reservations</li>
+        <li>GET /catways/:id/reservations/:idReservation</li>
+        <li>POST /catways/:id/reservations</li>
+        <li>DELETE /catways/:id/reservations/:idReservation</li>
+      </ul>
+
+      <h2>Utilisateurs</h2>
+      <ul>
+        <li>POST /users</li>
+        <li>PUT /users/:id</li>
+        <li>DELETE /users/:id</li>
+      </ul>
+
+      <h2>Glossaire</h2>
+      <ul>
+        <li><strong>Catway</strong> : place d'amarrage numérotée.</li>
+        <li><strong>JWT</strong> : JSON Web Token, utilisé pour sécuriser les requêtes.</li>
+      </ul>
+    </body>
+    </html>

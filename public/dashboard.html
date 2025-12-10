@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Port Russell - Tableau de bord</title>
+</head>
+<body>
+  <h1>Tableau de bord - Port de Plaisance Russell</h1>
+  <p>Connecté avec token JWT. Toutes les actions ci-dessous utilisent l'API REST.</p>
+
+  <button id="logout-btn">Se déconnecter</button>
+
+  <h2>Liste des catways</h2>
+  <button id="refresh-catways">Rafraîchir</button>
+  <pre id="catways-list"></pre>
+
+  <h3>Créer un catway</h3>
+  <form id="create-catway-form">
+    <label>Numéro : <input type="number" name="catwayNumber" required></label><br>
+    <label>Type : 
+      <select name="type">
+        <option value="short">short</option>
+        <option value="long">long</option>
+      </select>
+    </label><br>
+    <label>État : <input type="text" name="catwayState" value="free" required></label><br>
+    <button type="submit">Créer</button>
+  </form>
+
+  <h3>Modifier l'état d'un catway</h3>
+  <form id="update-catway-form">
+    <label>ID du catway : <input type="text" name="id" required></label><br>
+    <label>Nouvel état : <input type="text" name="catwayState" required></label><br>
+    <button type="submit">Mettre à jour</button>
+  </form>
+
+  <h3>Supprimer un catway</h3>
+  <form id="delete-catway-form">
+    <label>ID du catway : <input type="text" name="id" required></label><br>
+    <button type="submit">Supprimer</button>
+  </form>
+
+  <h2>Réservations</h2>
+  <h3>Liste des réservations (toutes)</h3>
+  <button id="refresh-reservations">Rafraîchir</button>
+  <pre id="reservations-list"></pre>
+
+  <h3>Réservations pour un catway</h3>
+  <form id="list-res-by-catway-form">
+    <label>ID du catway : <input type="text" name="id" required></label><br>
+    <button type="submit">Afficher</button>
+  </form>
+  <pre id="reservations-by-catway"></pre>
+
+  <h3>Créer une réservation pour un catway</h3>
+  <form id="create-reservation-form">
+    <label>ID du catway : <input type="text" name="id" required></label><br>
+    <label>Client : <input type="text" name="clientName" required></label><br>
+    <label>Bateau : <input type="text" name="boatName" required></label><br>
+    <label>Arrivée (YYYY-MM-DD) : <input type="date" name="checkIn" required></label><br>
+    <label>Départ (YYYY-MM-DD) : <input type="date" name="checkOut" required></label><br>
+    <button type="submit">Créer réservation</button>
+  </form>
+
+  <h3>Supprimer une réservation</h3>
+  <form id="delete-reservation-form">
+    <label>ID de la réservation : <input type="text" name="idReservation" required></label><br>
+    <label>ID du catway : <input type="text" name="idCatway" required></label><br>
+    <button type="submit">Supprimer</button>
+  </form>
+
+  <h2>Utilisateurs</h2>
+  <h3>Créer un utilisateur</h3>
+  <form id="create-user-form">
+    <label>Nom : <input type="text" name="name" required></label><br>
+    <label>Email : <input type="email" name="email" required></label><br>
+    <label>Mot de passe : <input type="password" name="password" required></label><br>
+    <button type="submit">Créer utilisateur</button>
+  </form>
+
+  <h3>Modifier un utilisateur</h3>
+  <form id="update-user-form">
+    <label>ID utilisateur : <input type="text" name="id" required></label><br>
+    <label>Nom (optionnel) : <input type="text" name="name"></label><br>
+    <label>Email (optionnel) : <input type="email" name="email"></label><br>
+    <label>Mot de passe (optionnel) : <input type="password" name="password"></label><br>
+    <button type="submit">Mettre à jour</button>
+  </form>
+
+  <h3>Supprimer un utilisateur</h3>
+  <form id="delete-user-form">
+    <label>ID utilisateur : <input type="text" name="id" required></label><br>
+    <button type="submit">Supprimer</button>
+  </form>
+
+  <pre id="messages"></pre>
+
+  <script>
+    function getToken(){
+      return localStorage.getItem('token');
+    }
+    function authHeaders(){
+      const t = getToken();
+      return t ? { 'Authorization':'Bearer ' + t, 'Content-Type':'application/json'} : {'Content-Type':'application/json'};
+    }
+    document.getElementById('logout-btn').onclick = ()=>{
+      localStorage.removeItem('token');
+      window.location.href = '/';
+    };
+
+    // Catways
+    document.getElementById('refresh-catways').onclick = async ()=>{
+      const res = await fetch('/catways');
+      const data = await res.json();
+      document.getElementById('catways-list').textContent = JSON.stringify(data,null,2);
+    };
+
+    document.getElementById('create-catway-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const body = {
+        catwayNumber: Number(form.catwayNumber.value),
+        type: form.type.value,
+        catwayState: form.catwayState.value
+      };
+      const res = await fetch('/catways', {
+        method:'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('update-catway-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value;
+      const body = { catwayState: form.catwayState.value };
+      const res = await fetch('/catways/' + id, {
+        method:'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('delete-catway-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value;
+      const res = await fetch('/catways/' + id, {
+        method:'DELETE',
+        headers: authHeaders()
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    // Reservations
+    document.getElementById('refresh-reservations').onclick = async ()=>{
+      const res = await fetch('/reservations', { headers: authHeaders() });
+      const data = await res.json();
+      document.getElementById('reservations-list').textContent = JSON.stringify(data,null,2);
+    };
+
+    document.getElementById('list-res-by-catway-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const id = e.target.id.value;
+      const res = await fetch('/catways/' + id + '/reservations', { headers: authHeaders() });
+      const data = await res.json();
+      document.getElementById('reservations-by-catway').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('create-reservation-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value;
+      const body = {
+        clientName: form.clientName.value,
+        boatName: form.boatName.value,
+        checkIn: form.checkIn.value,
+        checkOut: form.checkOut.value
+      };
+      const res = await fetch('/catways/' + id + '/reservations', {
+        method:'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('delete-reservation-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const idRes = form.idReservation.value;
+      const idCat = form.idCatway.value;
+      const res = await fetch('/catways/' + idCat + '/reservations/' + idRes, {
+        method:'DELETE',
+        headers: authHeaders()
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    // Users
+    document.getElementById('create-user-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const body = {
+        name: form.name.value,
+        email: form.email.value,
+        password: form.password.value
+      };
+      const res = await fetch('/users', {
+        method:'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('update-user-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value;
+      const body = {};
+      if(form.name.value) body.name = form.name.value;
+      if(form.email.value) body.email = form.email.value;
+      if(form.password.value) body.password = form.password.value;
+      const res = await fetch('/users/' + id, {
+        method:'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+
+    document.getElementById('delete-user-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value;
+      const res = await fetch('/users/' + id, {
+        method:'DELETE',
+        headers: authHeaders()
+      });
+      const data = await res.json();
+      document.getElementById('messages').textContent = JSON.stringify(data,null,2);
+    });
+  </script>
+</body>
+</html>
